@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0, viewport-fit=cover">
+<meta name="theme-color" content="#070b12">
+<title>Zombie Base Defense</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/panels.css">
+</head>
+<body>
+  <!-- ===================== Gameplay canvas ===================== -->
+  <canvas id="game"></canvas>
+
+  <!-- ===================== Heads-up display ===================== -->
+  <div id="ui">
+
+    <!-- Top bar: resources + menu -->
+    <header id="topbar">
+      <div class="res-group">
+        <div class="res-chip" data-r="coins"><span class="ri">🪙</span><span id="res-coins">0</span></div>
+        <div class="res-chip" data-r="steel"><span class="ri">⛓</span><span id="res-steel">0</span></div>
+        <div class="res-chip" data-r="research"><span class="ri">🔬</span><span id="res-research">0</span></div>
+        <div class="res-chip" data-r="tokens"><span class="ri">💠</span><span id="res-tokens">0</span></div>
+      </div>
+      <div class="top-title">ZOMBIE&nbsp;<span>BASE&nbsp;DEFENSE</span></div>
+      <nav class="menu-group">
+        <button id="btn-research" class="menu-btn"><span>🔬</span><label>Research</label></button>
+        <button id="btn-skills" class="menu-btn"><span>🌳</span><label>Skills</label></button>
+        <button id="btn-prestige" class="menu-btn"><span>💠</span><label>Prestige</label></button>
+        <button id="btn-achievements" class="menu-btn"><span>🏆</span><label>Awards</label></button>
+        <button id="btn-stats" class="menu-btn"><span>📊</span><label>Stats</label></button>
+        <button id="btn-settings" class="menu-btn"><span>⚙</span><label>Settings</label></button>
+      </nav>
+    </header>
+
+    <!-- Wave control panel -->
+    <section id="wavepanel">
+      <div class="wp-top">
+        <div class="wp-wave">WAVE <b id="wave-num">0</b></div>
+        <span id="diff-badge" class="diff-badge">Normal</span>
+        <div id="wave-phase" class="wave-phase day">Day</div>
+        <div id="wave-weather" class="wave-weather"></div>
+      </div>
+      <div class="wp-prog"><div id="wave-prog-fill"></div></div>
+      <div id="wave-preview" class="wp-preview hidden"></div>
+      <div class="wp-controls">
+        <button id="btn-start" class="btn-start pulse">▶ Start Wave</button>
+        <button id="btn-early" class="btn-early hidden">⚡+Wave</button>
+        <button id="btn-pause" class="ctl">❚❚</button>
+        <div class="spd">
+          <button id="spd-1" class="ctl active">1×</button>
+          <button id="spd-2" class="ctl">2×</button>
+          <button id="spd-3" class="ctl">3×</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Boss health bar -->
+    <section id="bossbar" class="hidden">
+      <div id="boss-name">BOSS</div>
+      <div class="boss-hp"><div id="boss-hp-fill"></div></div>
+    </section>
+
+    <!-- Ability hotbar (populated in Phase 4) -->
+    <div id="ability-bar"></div>
+
+    <!-- Selected building panel -->
+    <aside id="tower-panel" class="hidden"><div id="tp-body"></div></aside>
+
+    <!-- Build dock -->
+    <footer id="build-dock"></footer>
+
+    <!-- Notifications + tooltip + fps -->
+    <div id="toasts"></div>
+    <div id="tooltip" class="hidden"></div>
+    <div id="fps" class="hidden"></div>
+
+    <!-- Modal host (panels render here in Phase 4) -->
+    <div id="modal-root"></div>
+
+    <!-- Game over -->
+    <div id="gameover" class="overlay hidden">
+      <div class="go-card">
+        <h1>BASE OVERRUN</h1>
+        <p>The Command Center has fallen.</p>
+        <div id="go-stats" class="go-stats"></div>
+        <button id="btn-restart" class="big-btn">⟳ New Game</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== Scripts (ordered, no modules) ===================== -->
+  <script src="js/config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/save.js"></script>
+
+  <script src="js/data/walls.js"></script>
+  <script src="js/data/zombies.js"></script>
+  <script src="js/data/towers.js"></script>
+  <script src="js/data/bosses.js"></script>
+  <script src="js/data/wavedata.js"></script>
+  <script src="js/data/research.js"></script>
+  <script src="js/data/skills.js"></script>
+  <script src="js/data/achievements.js"></script>
+  <script src="js/data/prestige.js"></script>
+  <script src="js/data/abilities.js"></script>
+
+  <script src="js/map.js"></script>
+  <script src="js/environment.js"></script>
+
+  <script src="js/entities/effects.js"></script>
+  <script src="js/entities/core.js"></script>
+  <script src="js/entities/tower.js"></script>
+  <script src="js/entities/enemies.js"></script>
+  <script src="js/entities/boss.js"></script>
+
+  <script src="js/systems/combat.js"></script>
+  <script src="js/systems/economy.js"></script>
+  <script src="js/systems/build.js"></script>
+  <script src="js/systems/modifiers.js"></script>
+  <script src="js/systems/waves.js"></script>
+  <script src="js/systems/research.js"></script>
+  <script src="js/systems/skills.js"></script>
+  <script src="js/systems/achievements.js"></script>
+  <script src="js/systems/prestige.js"></script>
+  <script src="js/systems/abilities.js"></script>
+
+  <script src="js/renderer.js"></script>
+  <script src="js/input.js"></script>
+
+  <script src="js/ui/tooltip.js"></script>
+  <script src="js/ui/hud.js"></script>
+  <script src="js/ui/build-menu.js"></script>
+  <script src="js/ui/tower-panel.js"></script>
+  <script src="js/ui/panels.js"></script>
+
+  <script src="js/game.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
