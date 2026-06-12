@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Endless Bastion — Tower Defense</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏰</text></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="bgfx"></div>
+
+<div id="stage">
+  <div id="gamewrap">
+    <canvas id="game" width="1024" height="768"></canvas>
+
+    <!-- TOP LEFT: score + coins -->
+    <div id="hudTopLeft">
+      <div class="chip" id="scoreChip">
+        <span class="chip-label">SCORE</span>
+        <b id="scoreVal">0</b>
+        <span class="chip-sub">BEST <b id="bestVal">0</b></span>
+      </div>
+      <div class="chip gold" id="coinsChip">
+        <span class="coin-ico">🪙</span><b id="coinsVal">0</b>
+      </div>
+    </div>
+
+    <!-- TOP RIGHT: lives -->
+    <div id="hudTopRight">
+      <div class="chip danger" id="livesChip">
+        <span class="heart">❤️</span><b id="livesVal">20</b>
+      </div>
+    </div>
+
+    <!-- TOP CENTER: wave info -->
+    <div id="hudTopCenter">
+      <div class="chip" id="waveChip">
+        <span class="chip-label">WAVE</span><b id="waveVal">0</b>
+        <span class="chip-sub" id="waveStatus"></span>
+      </div>
+      <div id="wavePreview"></div>
+    </div>
+
+    <!-- CENTER: wave banner -->
+    <div id="waveBanner" class="hidden">
+      <div id="bannerTitle"></div>
+      <div id="bannerSub"></div>
+    </div>
+
+    <!-- RIGHT: tower management panel -->
+    <div id="towerPanel" class="glass hidden">
+      <button id="btnClosePanel" class="xbtn" title="Close">✕</button>
+      <div id="panelName">Tower</div>
+      <div id="panelLevel">Level 1 / 10</div>
+      <div id="panelPips"></div>
+      <div id="panelPath" class="panel-path"></div>
+      <div id="panelStats"></div>
+      <button id="btnUpgrade" class="btn btn-up"></button>
+      <button id="btnSuper" class="btn btn-super hidden"></button>
+      <button id="btnSell" class="btn btn-sell"></button>
+    </div>
+
+    <div id="vignette"></div>
+    <div id="dmgFlash"></div>
+    <div id="toast" class="hidden"></div>
+  </div>
+
+  <!-- BOTTOM: tower bar + controls -->
+  <div id="bottomBar" class="glass">
+    <div id="towerBar"></div>
+    <div id="controls">
+      <button id="btnNext" class="btn btn-next">
+        <span id="nextLabel">▶ NEXT WAVE</span>
+        <span id="nextSub"></span>
+      </button>
+      <div id="speedSeg" title="Game speed (F)">
+        <button class="spd active" data-s="1">1×</button>
+        <button class="spd" data-s="2">2×</button>
+        <button class="spd" data-s="4">4×</button>
+        <button class="spd" data-s="8">8×</button>
+      </div>
+      <label id="autoWrap" title="Auto-start waves for bonus coins (A)">
+        <span class="auto-label">AUTO</span>
+        <input type="checkbox" id="autoChk"><span class="switch"></span>
+      </label>
+      <button id="btnPause" class="btn btn-icon" title="Pause (P)">⏸</button>
+    </div>
+  </div>
+</div>
+
+<!-- START SCREEN -->
+<div id="startScreen" class="overlay">
+  <div class="panel glass big">
+    <h1 class="logo">ENDLESS<span> BASTION</span></h1>
+    <p class="tagline">Hold the line. Survive the endless siege.</p>
+    <div class="seed-row">
+      <div class="chip" id="seedChip">Map Seed: ----</div>
+      <div class="chip dim" id="mapCountdown">New map in --:--:--</div>
+    </div>
+    <div class="stats-row">
+      <div class="mini-stat"><span>BEST SCORE</span><b id="menuBest">0</b></div>
+      <div class="mini-stat"><span>TODAY'S BEST</span><b id="menuDailyBest">—</b></div>
+    </div>
+    <button id="btnPlay" class="btn btn-play">⚔ PLAY</button>
+    <button id="btnMenuSettings" class="btn btn-ghost">⚙ Settings</button>
+    <div class="howto">
+      <div>🏹 Drag towers from the bar onto green tiles — paths are off-limits</div>
+      <div>🌊 Enemies pour from the top; each leak costs 1 of your 20 lives</div>
+      <div>⚡ AUTO mode grants <b>wave × 5</b> bonus coins · keys: 1-4 build, Space wave, F speed, P pause</div>
+    </div>
+  </div>
+</div>
+
+<!-- PAUSE MENU -->
+<div id="pauseMenu" class="overlay hidden">
+  <div class="panel glass">
+    <h2>⏸ PAUSED</h2>
+    <button id="btnResume" class="btn btn-play">▶ Resume</button>
+    <button id="btnRestartP" class="btn">↻ Restart</button>
+    <button id="btnSettingsP" class="btn">⚙ Settings</button>
+    <button id="btnExitP" class="btn btn-ghost">⏏ Exit to Menu</button>
+  </div>
+</div>
+
+<!-- SETTINGS -->
+<div id="settingsModal" class="overlay hidden">
+  <div class="panel glass">
+    <h2>⚙ SETTINGS</h2>
+    <div class="set-row"><label>Master Volume</label><input type="range" id="volMaster" min="0" max="100" value="80"></div>
+    <div class="set-row"><label>SFX Volume</label><input type="range" id="volSfx" min="0" max="100" value="90"></div>
+    <div class="set-row"><label>Music Volume</label><input type="range" id="volMusic" min="0" max="100" value="45"></div>
+    <div class="set-row"><label>Music</label><input type="checkbox" id="chkMusic" checked><span class="switch" data-for="chkMusic"></span></div>
+    <div class="set-row"><label>Particle Quality</label>
+      <select id="selQuality"><option value="high">High</option><option value="low">Low</option></select>
+    </div>
+    <div class="set-row"><label>Damage Numbers</label><input type="checkbox" id="chkDmg" checked><span class="switch" data-for="chkDmg"></span></div>
+    <button id="btnResetBest" class="btn btn-ghost small">Reset Best Score</button>
+    <button id="btnCloseSettings" class="btn btn-play">Done</button>
+  </div>
+</div>
+
+<!-- GAME OVER -->
+<div id="gameOverScreen" class="overlay hidden">
+  <div class="panel glass big">
+    <h1 class="go-title">💀 BASTION FALLEN</h1>
+    <div id="goNewBest" class="newbest hidden">★ NEW BEST SCORE ★</div>
+    <div class="go-grid">
+      <div class="mini-stat"><span>SCORE</span><b id="goScore">0</b></div>
+      <div class="mini-stat"><span>BEST</span><b id="goBest">0</b></div>
+      <div class="mini-stat"><span>WAVES</span><b id="goWave">0</b></div>
+      <div class="mini-stat"><span>KILLS</span><b id="goKills">0</b></div>
+    </div>
+    <button id="btnRetry" class="btn btn-play">↻ Try Again</button>
+    <button id="btnExitGo" class="btn btn-ghost">⏏ Menu</button>
+  </div>
+</div>
+
+<!-- drag ghost (shown while dragging over DOM UI) -->
+<div id="dragGhost" class="hidden"><canvas width="56" height="56"></canvas></div>
+
+<script src="save.js"></script>
+<script src="audio.js"></script>
+<script src="map.js"></script>
+<script src="economy.js"></script>
+<script src="effects.js"></script>
+<script src="enemy.js"></script>
+<script src="tower.js"></script>
+<script src="waves.js"></script>
+<script src="ui.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
